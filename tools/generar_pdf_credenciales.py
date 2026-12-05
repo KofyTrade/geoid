@@ -210,6 +210,15 @@ tabla([
     ("bukinist", "la web de la librería · node en 127.0.0.1:3000"),
 ])
 
+parrafo("Proxy MTProto para Telegram: probado y DESCARTADO", negrita=True, espacio=2)
+parrafo("Se montó en Suecia (puerto 2053, disfraz www.cloudflare.com) y también en el "
+        "443. Resultado: con la VPN encendida funciona; sin VPN se queda en "
+        "«conectando» porque el filtro ruso (TSPU) reconoce el protocolo MTProto y "
+        "lo corta. No es el puerto ni el dominio: no hay nada que ajustar. Telegram "
+        "se usa con la VPN encendida, que ya está incluida en todos los planes.")
+parrafo("Único camino que aguanta ese filtro: VLESS + Reality (necesita app aparte, "
+        "v2rayNG, y el puerto 443 libre).", color=GRIS, tam=9.5)
+
 aviso("Finlandia (193.29.224.164) queda RETIRADO: el bot y los perfiles ya no "
       "están allí. Ese servidor caduca el 13.12.2026 y no se renueva.")
 
