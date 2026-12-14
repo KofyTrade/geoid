@@ -41,3 +41,6 @@ env-finlandia.txt
 
 # Copia completa del bot (contiene tokens y base de datos)
 bot-para-reinstalar/
+
+# Capturas y archivos temporales de diagnostico
+tools/_*\n
