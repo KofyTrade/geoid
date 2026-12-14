@@ -233,6 +233,13 @@ tabla([
     ("Ver el túnel", "awg show awg0"),
 ])
 
+parrafo("Bloqueo de anuncios por DNS: CUIDADO", negrita=True, espacio=2)
+aviso("La lista general (instalar-adblock.sh) funciona y no rompe YouTube, pero "
+      "NO anadir lineas tipo address=/youtube.com/pagead/0.0.0.0: dnsmasq lee cada "
+      "trozo como un dominio y bloquea youtube.com -> el video se queda en "
+      "«cargando» a los 20 s. Se probo el 14.12.2026. El bloqueo DNS no quita los "
+      "anuncios dentro del video: para eso, uBlock Origin o ReVanced.")
+
 parrafo("Crear un perfil a mano (si el bot no está disponible):", negrita=True, espacio=2)
 codigo("""bash /root/cliente.sh nombreCliente
 bash /root/cliente.sh --listar
