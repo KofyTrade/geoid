@@ -43,4 +43,4 @@ env-finlandia.txt
 bot-para-reinstalar/
 
 # Capturas y archivos temporales de diagnostico
-tools/_*\n
+tools/_*
