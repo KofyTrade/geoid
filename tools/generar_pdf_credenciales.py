@@ -203,8 +203,6 @@ tabla([
 parrafo("Todo lo que corre aquí:", negrita=True, espacio=2)
 tabla([
     ("awg-quick@awg0", "túnel VPN · 21766/udp"),
-    ("geoid-bot", "bot de Telegram · python en /opt/geoid-bot"),
-    ("geoid-agente", "API de perfiles · 8443/tcp"),
     ("dnsmasq", "DNS con bloqueo · 10.9.10.1:53"),
     ("caddy", "web HTTPS · 443/tcp"),
     ("bukinist", "la web de la librería · node en 127.0.0.1:3000"),
@@ -242,31 +240,30 @@ bash /root/cliente.sh --borrar 10.9.10.3
 # los .conf quedan en /root/clientes-suecia/""")
 
 # =============================================================== 4 bot
-titulo("4 · Bot de Telegram", 1)
+titulo("4 · Bot de Telegram (RETIRADO — copia en el PC)", 1)
+parrafo("El 14.12.2026 se quito el bot del servidor: servicio, codigo, base de "
+        "datos y configuracion se borraron de Suecia. Todo queda guardado en el PC, "
+        "listo para volver a montarlo en 2 minutos. La VPN no esta vendiendo: es de "
+        "uso personal.")
+
 tabla([
-    ("Bot", "@geoidvpn_bot (GeoiD VPN)"),
-    ("ID del bot", "9195295915"),
-    ("Tu ID", ADMIN_ID + " (administrador)"),
-    ("Código", "/opt/geoid-bot (python del .venv)"),
-    ("Configuración", "/etc/geoid-bot.env"),
-    ("Base de datos", "/var/lib/geoid-bot/bot.sqlite"),
-    ("Servicio", "systemctl status geoid-bot"),
-    ("Registro", "journalctl -u geoid-bot -f"),
-    ("Nodo que representa", "Suecia · GEOID_NODO_ID=se"),
+    ("Copia completa", "E:\\PC\\vpn\\bot-para-reinstalar\\"),
+    ("Paquete para subir", "geoid-bot-para-restaurar.tar.gz (38 KB)"),
+    ("Contiene", "10 modulos .py · bot.sqlite · geoid-bot.env · unidades systemd"),
+    ("Datos", "2 usuarios · 1 perfil · 3 pagos · 0 codigos promo"),
+    ("Bot", "@geoidvpn_bot · token vigente en el env"),
+    ("Instrucciones", "LEEME.txt en la misma carpeta"),
 ])
 
-parrafo("Comandos de administrador (solo desde tu privado):", negrita=True, espacio=2)
-tabla([
-    ("/estado", "clientes activos, precios y avisos"),
-    ("/diag", "versión, configuración y nodos"),
-    ("/activar ID MESES", "activa un pago por QR o transferencia"),
-    ("/regalar ID DIAS", "regala días a un cliente"),
-    ("/promo CODIGO DIAS USOS", "crea un código promocional"),
-    ("/promos", "lista los códigos"),
-    ("/enlaces", "versión publicada y descargas"),
-    ("/qr", "guarda el QR de cobro (envía la foto con /qr)"),
-    ("/chatid", "dice el ID del grupo donde se escribe"),
-])
+parrafo("Para volver a montarlo:", negrita=True, espacio=2)
+codigo("""scp E:\\PC\\vpn\\bot-para-reinstalar\\geoid-bot-para-restaurar.tar.gz root@194.76.136.210:/root/
+# en el servidor:
+tar xzf /root/geoid-bot-para-restaurar.tar.gz -C /root
+bash /root/restaurar-bot.sh
+# en Telegram: /start al bot""")
+
+aviso("Mientras el bot no este, los clientes no pueden pedir perfiles por Tele"
+      "gram: se entregan a mano con bash /root/cliente.sh (seccion 3).")
 
 # =============================================================== 5 cobros
 titulo("5 · Cobros", 1)
@@ -347,45 +344,30 @@ aviso("El dominio sslip.io lleva la IP dentro: si algún día cambia la IP del "
       "servidor, hay que editar el Caddyfile y reiniciar caddy.")
 
 # =============================================================== 9 respaldo
-titulo("9 · Respaldo y qué hacer si Suecia se rompe", 1)
+titulo("9 · Respaldo y copias de seguridad", 1)
+parrafo("Al quitar el bot tambien se quitaron sus respaldos automaticos (el cron "
+        "03:30 y el traslado de Finlandia 04:15). Ahora mismo no hay nada que "
+        "respaldar en el servidor salvo la configuracion de la VPN.")
+
 tabla([
-    ("Qué se copia", "bot.sqlite comprimido + /etc/geoid-bot.env"),
-    ("Dónde", "/root/respaldos/ (mismo servidor)"),
-    ("Cuándo", "todos los días a las 03:30 (cron)"),
-    ("Retención", "7 días"),
-    ("Script", "/usr/local/bin/geoid-respaldo.sh"),
-    ("Copia FUERA", "Finlandia trae las copias a las 04:15 (temporal, hasta 13.12)"),
+    ("Bot de Telegram", "copia completa en el PC (seccion 4)"),
+    ("Base de datos", "bot.sqlite incluida en esa copia"),
+    ("VPN", "los peers viven en /etc/amnezia/amneziawg/awg0.conf"),
+    ("Web Bukinist", "codigo en /opt/bukinist (sin copia automatica)"),
 ])
 
-parrafo("Comandos útiles:", negrita=True, espacio=2)
-codigo("""ls -lt /root/respaldos | head -5      # ver copias
-/usr/local/bin/geoid-respaldo.sh     # hacer una ahora
-systemctl status bukinist geoid-bot  # estado de los servicios""")
+parrafo("Copia manual del archivo de la VPN (por si acaso):", negrita=True, espacio=2)
+codigo("""scp root@194.76.136.210:/etc/amnezia/amneziawg/awg0.conf E:\\PC\\vpn\\awg\\""")
 
-parrafo("Copia fuera del servidor (mientras Finlandia siga vivo):", negrita=True, espacio=2)
-codigo("""# en Finlandia
-/usr/local/bin/geoid-traer-respaldo.sh     # traer ahora
-ls -lh /root/respaldos-suecia              # ver las copias
-cat /etc/cron.d/geoid-respaldo-suecia      # el horario (04:15)""")
-
-aviso("Esa copia vive en Finlandia y caduca el 13.12.2026. Antes de esa fecha hay "
-      "que llevar las copias al PC (o a otro servidor): si no, todo quedará "
-      "otra vez solo en Suecia.")
-
-parrafo("Recuperar la base desde una copia:", negrita=True, espacio=2)
-codigo("""systemctl stop geoid-bot
-gunzip -c $(ls -t /root/respaldos/bot-*.sqlite.gz | head -1) > /var/lib/geoid-bot/bot.sqlite
-systemctl start geoid-bot""")
+aviso("Si algun dia se retoma la venta, volver a montar los respaldos: la copia "
+      "del bot trae la base de datos; el script de respaldo esta en el "
+      "repositorio (servidor/respaldo-bot.sh).")
 
 # =============================================================== 10 dia a dia
 titulo("10 · Comandos del día a día", 1)
 codigo("""ssh root@194.76.136.210          # entrar al servidor
-systemctl status geoid-bot       # estado del bot
-systemctl restart geoid-bot      # reiniciarlo
-journalctl -u geoid-bot -f       # ver lo que pasa en directo
 systemctl status bukinist        # estado de la web
 awg show awg0                    # clientes conectados a la VPN
-cat /etc/geoid-bot.env           # configuracion del bot
 cp /var/lib/geoid-bot/bot.sqlite /root/bot-$(date +%F).sqlite   # copia de la base""")
 
 # =============================================================== 11 cuentas
@@ -491,7 +473,7 @@ else:
 # =============================================================== pie
 p = doc.add_paragraph()
 p.paragraph_format.space_before = Pt(16)
-r = p.add_run("Documento privado · GeoiD VPN · versión 5.0.0")
+r = p.add_run("Documento privado · GeoiD VPN · versión 5.2.0")
 r.font.size = Pt(8.5)
 r.font.color.rgb = GRIS
 

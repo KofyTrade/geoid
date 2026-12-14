@@ -38,3 +38,6 @@ env-finlandia.txt
 
 # Perfiles .conf sueltos en la raiz del proyecto (llevan claves)
 /*.conf
+
+# Copia completa del bot (contiene tokens y base de datos)
+bot-para-reinstalar/
