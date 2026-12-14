@@ -228,12 +228,21 @@ tabla([
     ("Puerto", "51820/udp · MTU 1280"),
     ("DNS interno", "10.9.10.1 (dnsmasq con listas de anuncios)"),
     ("Ofuscación", "Jc 4 · Jmin 77 · Jmax 170 · S1 20 · S2 93 · S3 33 · S4 27 · H1-H4"),
+    ("Ofuscación extra", "I1 · HeaderProtectionKey · ContentPaddingAddition (AWG 2.0+, copiados de Finlandia el 14.12.2026)"),
     ("QUIC bloqueado", "sí (regla en PostUp: UDP/443 se descarta)"),
     ("Aceleración", "BBR · ip_forward activo"),
     ("Ver el túnel", "awg show awg0"),
 ])
 
 parrafo("Bloqueo de anuncios por DNS: CUIDADO", negrita=True, espacio=2)
+parrafo("Ofuscacion extra desde el 14.12.2026", negrita=True, espacio=2)
+parrafo("Al pasar a Suecia se perdieron I1, HeaderProtectionKey y ContentPaddingAddition "
+        "(la ofuscacion de ultima generacion que tenia Finlandia). Con el puerto 51820 y "
+        "esos tres parametros el tunel va estable: 4-5 MB/s y el video de YouTube "
+        "aguanta 3 minutos seguidos sin un solo corte (medido desde el movil).")
+aviso("Todos los perfiles anteriores al 14.12.2026 necesitan regenerarse: hay que "
+      "anadir esos tres parametros y el puerto 51820.")
+
 parrafo("Puerto del tunel: 51820 (cambiado el 14.12.2026)", negrita=True, espacio=2)
 parrafo("El puerto 21766 era estrangulado por el operador ruso (la velocidad se "
         "derrumbaba: 5 MB/s -> 0). Con el 51820 la velocidad se mantiene (5-6 MB/s) "
