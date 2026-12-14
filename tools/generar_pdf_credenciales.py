@@ -202,7 +202,7 @@ tabla([
 
 parrafo("Todo lo que corre aquí:", negrita=True, espacio=2)
 tabla([
-    ("awg-quick@awg0", "túnel VPN · 21766/udp"),
+    ("awg-quick@awg0", "túnel VPN · 51820/udp"),
     ("dnsmasq", "DNS con bloqueo · 10.9.10.1:53"),
     ("caddy", "web HTTPS · 443/tcp"),
     ("bukinist", "la web de la librería · node en 127.0.0.1:3000"),
@@ -225,7 +225,7 @@ titulo("3 · Túnel VPN (WireGuard ofuscado)", 1)
 tabla([
     ("Interfaz", "awg0 · /etc/amnezia/amneziawg/awg0.conf"),
     ("Subred", "10.9.10.0/24 · servidor 10.9.10.1 · clientes desde 10.9.10.2"),
-    ("Puerto", "21766/udp · MTU 1280"),
+    ("Puerto", "51820/udp · MTU 1280"),
     ("DNS interno", "10.9.10.1 (dnsmasq con listas de anuncios)"),
     ("Ofuscación", "Jc 4 · Jmin 77 · Jmax 170 · S1 20 · S2 93 · S3 33 · S4 27 · H1-H4"),
     ("QUIC bloqueado", "sí (regla en PostUp: UDP/443 se descarta)"),
@@ -234,6 +234,19 @@ tabla([
 ])
 
 parrafo("Bloqueo de anuncios por DNS: CUIDADO", negrita=True, espacio=2)
+parrafo("Puerto del tunel: 51820 (cambiado el 14.12.2026)", negrita=True, espacio=2)
+parrafo("El puerto 21766 era estrangulado por el operador ruso (la velocidad se "
+        "derrumbaba: 5 MB/s -> 0). Con el 51820 la velocidad se mantiene (5-6 MB/s) "
+        "y el video aguanta. Si algun dia hay que volver atras: "
+        "cp /root/awg0.conf.antes /etc/amnezia/amneziawg/awg0.conf y "
+        "systemctl restart awg-quick@awg0.")
+
+aviso("La lista de bloqueo DNS NO debe incluir dominios de Google/YouTube "
+      "(google.com, googleapis.com, gstatic.com, doubleclick, googlesyndication, "
+      "googleadservices, youtube, googlevideo): si se bloquean, el reproductor de "
+      "YouTube se queda en «cargando» al pedir un anuncio. Se dejaron fuera el "
+      "14.12.2026 y desde entonces el video reproduce sin cortes.")
+
 aviso("La lista general (instalar-adblock.sh) funciona y no rompe YouTube, pero "
       "NO anadir lineas tipo address=/youtube.com/pagead/0.0.0.0: dnsmasq lee cada "
       "trozo como un dominio y bloquea youtube.com -> el video se queda en "
