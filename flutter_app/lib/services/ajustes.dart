@@ -13,6 +13,9 @@ class Ajustes {
   /// Bloqueo de anuncios (DNS propio): activado por defecto.
   static final ValueNotifier<bool> bloqueo = ValueNotifier(true);
 
+  /// VPN automatica por aplicacion (solo Android): desactivada por defecto.
+  static final ValueNotifier<bool> autoVpn = ValueNotifier(false);
+
   /// null = seguir el idioma del sistema.
   static String? idioma;
 
@@ -28,6 +31,15 @@ class Ajustes {
     oscuro.value = tema != 'claro';
     GeoidColors.oscuro = oscuro.value;
     I18n.fijar(idioma);
+
+    if (esAndroid) {
+      try {
+        final estado = await Nativo.autoVpnEstado();
+        autoVpn.value = estado['activado'] == true;
+      } catch (_) {
+        autoVpn.value = false;
+      }
+    }
   }
 
   static Future<void> ponerIdioma(String? codigo) async {

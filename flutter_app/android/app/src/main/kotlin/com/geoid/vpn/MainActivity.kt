@@ -152,6 +152,53 @@ class MainActivity : FlutterActivity() {
                         resultado.success(true)
                     }
 
+                    // VPN automatica por aplicacion (solo Android).
+                    "autoVpnEstado" -> resultado.success(estadoAutoVpn())
+
+                    "autoVpnActivar" -> {
+                        val activado = llamada.argument<Boolean>("activado") ?: false
+                        AutoVpnService.poner(this, activado)
+                        AutoVpnService.sincronizar(this)
+                        resultado.success(estadoAutoVpn())
+                    }
+
+                    "autoVpnAbrirAjustesUso" -> {
+                        var abierto = true
+                        try {
+                            startActivity(
+                                Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
+                            )
+                        } catch (e: Exception) {
+                            abierto = false
+                        }
+                        resultado.success(abierto)
+                    }
+
+                    "autoVpnAbrirAjustesNotificaciones" -> {
+                        var abierto = true
+                        try {
+                            val ajustes = if (Build.VERSION.SDK_INT >= 30) {
+                                Intent(
+                                    android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS
+                                ).putExtra(
+                                    android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                                    android.content.ComponentName(
+                                        this,
+                                        AutoNotificationListener::class.java
+                                    ).flattenToString()
+                                )
+                            } else {
+                                Intent(
+                                    android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+                                )
+                            }
+                            startActivity(ajustes)
+                        } catch (e: Exception) {
+                            abierto = false
+                        }
+                        resultado.success(abierto)
+                    }
+
                     "stats" -> resultado.success(Awg.stats())
 
                     "descargar" -> {
@@ -193,11 +240,19 @@ class MainActivity : FlutterActivity() {
 
         registrarReceptor()
         pedirNotificaciones()
+        // Si el modo automatico estaba activo, asegurar el vigilante al abrir la app.
+        if (AutoVpnService.activado(this)) AutoVpnService.sincronizar(this)
     }
 
     private fun estado(): Map<String, Any?> = mapOf(
         "activo" to Estado.activo,
         "error" to Estado.error
+    )
+
+    private fun estadoAutoVpn(): Map<String, Any?> = mapOf(
+        "activado" to AutoVpnService.activado(this),
+        "permisoUso" to AutoVpnService.permisoUso(this),
+        "permisoNotificaciones" to AutoVpnService.permisoNotificaciones(this)
     )
 
     private fun registrarReceptor() {

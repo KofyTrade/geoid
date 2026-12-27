@@ -268,6 +268,63 @@ if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output 
     await _canal.invokeMethod('desconectar');
   }
 
+  /// Estado de la VPN automatica por aplicacion.
+  static Future<Map<String, dynamic>> autoVpnEstado() async {
+    if (!esAndroid) {
+      return {
+        'activado': false,
+        'permisoUso': false,
+        'permisoNotificaciones': false,
+      };
+    }
+    try {
+      final r = await _canal.invokeMethod<dynamic>('autoVpnEstado');
+      if (r is Map) return Map<String, dynamic>.from(r);
+    } catch (_) {}
+    return {
+      'activado': false,
+      'permisoUso': false,
+      'permisoNotificaciones': false,
+    };
+  }
+
+  /// Activa o desactiva la VPN automatica por aplicacion.
+  static Future<Map<String, dynamic>> autoVpnActivar(bool valor) async {
+    if (!esAndroid) {
+      return {
+        'activado': false,
+        'permisoUso': false,
+        'permisoNotificaciones': false,
+      };
+    }
+    try {
+      final r = await _canal.invokeMethod<dynamic>(
+        'autoVpnActivar',
+        {'activado': valor},
+      );
+      if (r is Map) return Map<String, dynamic>.from(r);
+    } catch (_) {}
+    return {
+      'activado': false,
+      'permisoUso': false,
+      'permisoNotificaciones': false,
+    };
+  }
+
+  static Future<void> autoVpnAbrirAjustesUso() async {
+    if (!esAndroid) return;
+    try {
+      await _canal.invokeMethod('autoVpnAbrirAjustesUso');
+    } catch (_) {}
+  }
+
+  static Future<void> autoVpnAbrirAjustesNotificaciones() async {
+    if (!esAndroid) return;
+    try {
+      await _canal.invokeMethod('autoVpnAbrirAjustesNotificaciones');
+    } catch (_) {}
+  }
+
   static Future<String> stats() async {
     if (Platform.isWindows) {
       return '${TunWindows.rxBytes};${TunWindows.txBytes}';

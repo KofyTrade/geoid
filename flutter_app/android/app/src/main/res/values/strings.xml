@@ -4,4 +4,7 @@
     <string name="canal_desc">Estado de la conexión VPN</string>
     <string name="notificacion_texto">Túnel activo</string>
     <string name="tile_falta">Abre GeoiD-vpn y configura tu perfil primero</string>
+    <string name="auto_canal_nombre">VPN automática</string>
+    <string name="auto_canal_desc">Vigila las aplicaciones para conectar y desconectar la VPN</string>
+    <string name="auto_notificacion_texto">Vigilando apps para la VPN automática</string>
 </resources>

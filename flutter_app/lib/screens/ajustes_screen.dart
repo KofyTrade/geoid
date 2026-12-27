@@ -15,8 +15,10 @@ class AjustesScreen extends StatefulWidget {
   State<AjustesScreen> createState() => _AjustesScreenState();
 }
 
-class _AjustesScreenState extends State<AjustesScreen> {
+class _AjustesScreenState extends State<AjustesScreen>
+    with WidgetsBindingObserver {
   String _version = '';
+  Map<String, dynamic> _auto = {};
 
   static const String _sistema = '__sistema__';
 
@@ -34,9 +36,113 @@ class _AjustesScreenState extends State<AjustesScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Nativo.version().then((v) {
       if (mounted) setState(() => _version = v);
     });
+    _leerAutoVpn();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) _leerAutoVpn();
+  }
+
+  Future<void> _leerAutoVpn() async {
+    if (!Platform.isAndroid) return;
+    final estado = await Nativo.autoVpnEstado();
+    if (!mounted) return;
+    Ajustes.autoVpn.value = estado['activado'] == true;
+    setState(() => _auto = estado);
+  }
+
+  bool get _autoIncompleto =>
+      Ajustes.autoVpn.value &&
+      (_auto['permisoUso'] != true || _auto['permisoNotificaciones'] != true);
+
+  String _textoAutoVpn() {
+    final base = t('auto_vpn_detalle');
+    if (!Ajustes.autoVpn.value || _auto.isEmpty) return base;
+    final faltan = <String>[];
+    if (_auto['permisoUso'] != true) faltan.add(t('auto_vpn_uso'));
+    if (_auto['permisoNotificaciones'] != true) faltan.add(t('auto_vpn_notif'));
+    if (faltan.isEmpty) return '${t('auto_vpn_activa')} $base';
+    return '${t('auto_vpn_falta')} ${faltan.join(', ')}.';
+  }
+
+  Future<void> _cambiarAutoVpn(bool valor) async {
+    try {
+      final estado = await Nativo.autoVpnActivar(valor);
+      Ajustes.autoVpn.value = estado['activado'] == true;
+      if (!mounted) return;
+      setState(() => _auto = estado);
+      if (!Ajustes.autoVpn.value) return;
+      final uso = estado['permisoUso'] == true;
+      final notif = estado['permisoNotificaciones'] == true;
+      if (!uso || !notif) {
+        await _dialogoPermisosAuto(uso, notif);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _auto = {});
+    }
+  }
+
+  Future<void> _dialogoPermisosAuto(bool uso, bool notif) async {
+    final elegido = await showDialog<String>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        backgroundColor: GeoidColors.panel,
+        title: Text(
+          t('auto_vpn_permisos_titulo'),
+          style: TextStyle(color: GeoidColors.texto, fontSize: 16),
+        ),
+        content: Text(
+          t('auto_vpn_permisos_texto'),
+          style: TextStyle(
+            color: GeoidColors.textoSuave,
+            fontSize: 13,
+            height: 1.35,
+          ),
+        ),
+        actions: [
+          if (!uso)
+            TextButton(
+              onPressed: () => Navigator.of(dialogo).pop('uso'),
+              child: Text(
+                t('auto_vpn_abrir_uso'),
+                style: TextStyle(color: GeoidColors.acento),
+              ),
+            ),
+          if (!notif)
+            TextButton(
+              onPressed: () => Navigator.of(dialogo).pop('notif'),
+              child: Text(
+                t('auto_vpn_abrir_notif'),
+                style: TextStyle(color: GeoidColors.acento),
+              ),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogo).pop(),
+            child: Text(
+              t('cerrar'),
+              style: TextStyle(color: GeoidColors.textoSuave),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (elegido == 'uso') {
+      await Nativo.autoVpnAbrirAjustesUso();
+    } else if (elegido == 'notif') {
+      await Nativo.autoVpnAbrirAjustesNotificaciones();
+    }
+    await _leerAutoVpn();
   }
 
   @override
@@ -78,6 +184,27 @@ class _AjustesScreenState extends State<AjustesScreen> {
               if (mounted) setState(() {});
             },
           ),
+          if (Platform.isAndroid) ...[
+            _interruptor(
+              icono: Icons.swap_horiz,
+              titulo: t('auto_vpn'),
+              valor: Ajustes.autoVpn.value,
+              alCambiar: _cambiarAutoVpn,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 36, right: 8, bottom: 12),
+              child: Text(
+                _textoAutoVpn(),
+                style: TextStyle(
+                  color: _autoIncompleto
+                      ? const Color(0xFFFFB74D)
+                      : GeoidColors.textoSuave,
+                  fontSize: 11,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
           _fila(
             icono: Icons.info_outline,
             titulo: t('acerca_de'),
