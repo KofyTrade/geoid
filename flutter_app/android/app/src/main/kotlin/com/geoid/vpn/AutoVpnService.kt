@@ -151,6 +151,7 @@ class AutoVpnService : Service() {
     private var ultimoIntentoConectar = 0L
     private var pantallaApagada = false
     private var receptorRegistrado = false
+    private var inicializado = false
 
     /** Paquete del lanzador de inicio real del equipo. */
     private val paqueteInicio: String? by lazy {
@@ -295,26 +296,37 @@ class AutoVpnService : Service() {
         if (!permisoUso(this)) return
         val usm = getSystemService(UsageStatsManager::class.java) ?: return
         val ahora = System.currentTimeMillis()
-        // Nunca consultar mas de 60 s hacia atras (p. ej. si el permiso se
-        // concede mucho despues de arrancar el servicio).
-        val desde = maxOf(
-            if (ultimoEventoConsultado <= 0L) ahora - 60000L else ultimoEventoConsultado,
-            ahora - 60000L
-        )
         try {
-            val eventos = usm.queryEvents(desde, ahora) ?: return
-            val evento = UsageEvents.Event()
-            while (eventos.hasNextEvent()) {
-                eventos.getNextEvent(evento)
-                // ACTIVITY_RESUMED == MOVE_TO_FOREGROUND == 1 en todas las versiones.
-                if (evento.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
-                    val paquete = evento.packageName
-                    if (!paquete.isNullOrEmpty()) ultimoPaquete = paquete
+            if (!inicializado) {
+                // Primer barrido (o tras conceder el permiso): miramos hacia
+                // atras para saber que app ya estaba en primer plano cuando
+                // arranco el servicio (p. ej. tras reiniciar o actualizar).
+                procesarEventos(usm, ahora - 24L * 3600L * 1000L, ahora)
+                inicializado = true
+            } else {
+                val desde = if (ultimoEventoConsultado <= 0L) {
+                    ahora - 60000L
+                } else {
+                    maxOf(ultimoEventoConsultado - 1000L, ahora - 60000L)
                 }
+                procesarEventos(usm, desde, ahora)
             }
             ultimoEventoConsultado = ahora
         } catch (e: Exception) {
             Log.w(TAG, "no se pudieron leer los eventos de uso", e)
+        }
+    }
+
+    private fun procesarEventos(usm: UsageStatsManager, desde: Long, hasta: Long) {
+        val eventos = usm.queryEvents(desde, hasta) ?: return
+        val evento = UsageEvents.Event()
+        while (eventos.hasNextEvent()) {
+            eventos.getNextEvent(evento)
+            // ACTIVITY_RESUMED == MOVE_TO_FOREGROUND == 1 en todas las versiones.
+            if (evento.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
+                val paquete = evento.packageName
+                if (!paquete.isNullOrEmpty()) ultimoPaquete = paquete
+            }
         }
     }
 
