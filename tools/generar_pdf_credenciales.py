@@ -250,6 +250,19 @@ parrafo("El puerto 21766 era estrangulado por el operador ruso (la velocidad se 
         "cp /root/awg0.conf.antes /etc/amnezia/amneziawg/awg0.conf y "
         "systemctl restart awg-quick@awg0.")
 
+parrafo("TV Box (Xiaomi TV Box S 3a gen, Google TV)", negrita=True, espacio=2)
+tabla([
+    ("Perfil", "Suecia TV · 10.9.10.2 · puerto 51820 · misma ofuscacion extra"),
+    ("App", "GeoiD-vpn 4.1.4 (Android TV: leanback launcher y banner)"),
+    ("Solo pasan por la VPN", "YouTube (com.google.android.youtube.tv) · Stremio (com.stremio.one) · Netflix (com.netflix.ninja)"),
+    ("Resto de apps", "158 excluidas: el launcher de Google TV y el resto salen directos"),
+    ("Como abrir la app", "Ajustes > Apps > GeoiD-vpn > Abrir (o Sideload Launcher)"),
+])
+aviso("En la TV hay que marcar TODAS las apps como excluidas y desmarcar solo "
+      "YouTube, Stremio y Netflix; si no, el launcher de Google TV se queda sin datos. "
+      "La app AmneziaWG se desinstalo de la TV.")
+
+
 aviso("La lista de bloqueo DNS NO debe incluir dominios de Google/YouTube "
       "(google.com, googleapis.com, gstatic.com, doubleclick, googlesyndication, "
       "googleadservices, youtube, googlevideo): si se bloquean, el reproductor de "
