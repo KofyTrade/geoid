@@ -330,7 +330,7 @@ class AutoVpnService : Service() {
             val sesiones = msm.getActiveSessions(oyente)
             sesiones.any {
                 it.packageName == YT_MUSIC &&
-                    it.playbackState == PlaybackState.STATE_PLAYING
+                    it.playbackState?.state == PlaybackState.STATE_PLAYING
             }
         } catch (e: SecurityException) {
             // Falta "Acceso a notificaciones": solo no se detecta el audio.
