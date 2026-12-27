@@ -262,6 +262,15 @@ aviso("En la TV hay que marcar TODAS las apps como excluidas y desmarcar solo "
       "YouTube, Stremio y Netflix; si no, el launcher de Google TV se queda sin datos. "
       "La app AmneziaWG se desinstalo de la TV.")
 
+parrafo("iPad (iPadOS)", negrita=True, espacio=2)
+tabla([
+    ("Perfil", "Suecia iPad · 10.9.10.3 · puerto 51820 · ofuscacion extra"),
+    ("App", "AmneziaWG para iOS (App Store, iPadOS 15+)"),
+    ("Importar", "QR (GeoiD-Suecia-iPad-QR.png) o el .conf desde Archivos"),
+    ("Filtro por apps", "no existe en iOS: todo el trafico del iPad va por Suecia"),
+])
+
+
 
 aviso("La lista de bloqueo DNS NO debe incluir dominios de Google/YouTube "
       "(google.com, googleapis.com, gstatic.com, doubleclick, googlesyndication, "
