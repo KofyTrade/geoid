@@ -93,6 +93,12 @@ class _AjustesScreenState extends State<AjustesScreen>
     }
   }
 
+  Future<void> _cambiarAutoInicio(bool valor) async {
+    final estado = await Nativo.autoVpnEnInicio(valor);
+    if (!mounted) return;
+    setState(() => _auto = estado);
+  }
+
   Future<void> _dialogoPermisosAuto(bool uso, bool notif) async {
     final elegido = await showDialog<String>(
       context: context,
@@ -204,6 +210,25 @@ class _AjustesScreenState extends State<AjustesScreen>
                 ),
               ),
             ),
+            if (Ajustes.autoVpn.value) ...[
+              _interruptor(
+                icono: Icons.home_outlined,
+                titulo: t('auto_vpn_inicio'),
+                valor: _auto['enInicio'] != false,
+                alCambiar: _cambiarAutoInicio,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 36, right: 8, bottom: 12),
+                child: Text(
+                  t('auto_vpn_inicio_detalle'),
+                  style: TextStyle(
+                    color: GeoidColors.textoSuave,
+                    fontSize: 11,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
           ],
           _fila(
             icono: Icons.info_outline,

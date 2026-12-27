@@ -60,6 +60,22 @@ class AutoVpnService : Service() {
                 .edit().putBoolean(CLAVE, valor).apply()
         }
 
+        /**
+         * Mantener la VPN lista mientras se ve la pantalla de inicio.
+         *
+         * Activado por defecto: si se corta tambien en Inicio, YouTube puede
+         * intentar cargar antes de que el tunel termine de levantarse y
+         * mostrar "No se puede conectar a la red" al abrirse en frio.
+         */
+        fun mantenerEnInicio(context: Context): Boolean =
+            context.getSharedPreferences(ZONA, Context.MODE_PRIVATE)
+                .getBoolean("enInicio", true)
+
+        fun ponerEnInicio(context: Context, valor: Boolean) {
+            context.getSharedPreferences(ZONA, Context.MODE_PRIVATE)
+                .edit().putBoolean("enInicio", valor).apply()
+        }
+
         /** Arranca o para el vigilante segun este activado el modo automatico. */
         fun sincronizar(context: Context) {
             val intencion = Intent(context, AutoVpnService::class.java)
@@ -135,6 +151,26 @@ class AutoVpnService : Service() {
     private var ultimoIntentoConectar = 0L
     private var pantallaApagada = false
     private var receptorRegistrado = false
+
+    /** Paquete del lanzador de inicio real del equipo. */
+    private val paqueteInicio: String? by lazy {
+        try {
+            val intencion = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            packageManager.resolveActivity(
+                intencion,
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY
+            )?.activityInfo?.packageName
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun esInicio(paquete: String): Boolean {
+        if (paquete == paqueteInicio) return true
+        return paquete == "com.google.android.apps.tv.launcherx" ||
+            paquete == "com.google.android.tvlauncher" ||
+            paquete == "com.google.android.leanbacklauncher"
+    }
 
     private val receptorPantalla = object : BroadcastReceiver() {
         override fun onReceive(contexto: Context?, intencion: Intent?) {
@@ -219,7 +255,9 @@ class AutoVpnService : Service() {
             return
         }
 
-        val quiere = (frente != null && usaVpn(frente)) || ytMusicSonando()
+        val quiere = (frente != null && usaVpn(frente)) ||
+            (frente != null && esInicio(frente) && mantenerEnInicio(this)) ||
+            ytMusicSonando()
         val ahora = SystemClock.elapsedRealtime()
         if (deseado == null || deseado != quiere) {
             deseado = quiere

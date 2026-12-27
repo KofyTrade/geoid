@@ -162,6 +162,13 @@ class MainActivity : FlutterActivity() {
                         resultado.success(estadoAutoVpn())
                     }
 
+                    "autoVpnEnInicio" -> {
+                        val valor = llamada.argument<Boolean>("valor") ?: true
+                        AutoVpnService.ponerEnInicio(this, valor)
+                        AutoVpnService.sincronizar(this)
+                        resultado.success(estadoAutoVpn())
+                    }
+
                     "autoVpnAbrirAjustesUso" -> {
                         var abierto = true
                         try {
@@ -252,7 +259,8 @@ class MainActivity : FlutterActivity() {
     private fun estadoAutoVpn(): Map<String, Any?> = mapOf(
         "activado" to AutoVpnService.activado(this),
         "permisoUso" to AutoVpnService.permisoUso(this),
-        "permisoNotificaciones" to AutoVpnService.permisoNotificaciones(this)
+        "permisoNotificaciones" to AutoVpnService.permisoNotificaciones(this),
+        "enInicio" to AutoVpnService.mantenerEnInicio(this)
     )
 
     private fun registrarReceptor() {

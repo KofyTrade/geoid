@@ -318,6 +318,31 @@ if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output 
     } catch (_) {}
   }
 
+  /// Mantener (o no) la VPN lista mientras se ve la pantalla de inicio.
+  static Future<Map<String, dynamic>> autoVpnEnInicio(bool valor) async {
+    if (!esAndroid) {
+      return {
+        'activado': false,
+        'permisoUso': false,
+        'permisoNotificaciones': false,
+        'enInicio': false,
+      };
+    }
+    try {
+      final r = await _canal.invokeMethod<dynamic>(
+        'autoVpnEnInicio',
+        {'valor': valor},
+      );
+      if (r is Map) return Map<String, dynamic>.from(r);
+    } catch (_) {}
+    return {
+      'activado': false,
+      'permisoUso': false,
+      'permisoNotificaciones': false,
+      'enInicio': valor,
+    };
+  }
+
   static Future<void> autoVpnAbrirAjustesNotificaciones() async {
     if (!esAndroid) return;
     try {
